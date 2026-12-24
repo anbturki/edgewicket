@@ -1,0 +1,30 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "edgewicket-test",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-08",
+  "secrets": { "required": ["ORIGIN_SECRET", "ADMIN_TOKEN"] },
+  "durable_objects": {
+    "bindings": [{ "name": "KEY_STORE", "class_name": "KeyStore" }]
+  },
+  "exports": {
+    "KeyStore": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "ratelimits": [
+    {
+      "name": "WIDE_LIMIT",
+      "namespace_id": "3462",
+      "simple": { "limit": 1000, "period": 60 }
+    },
+    {
+      "name": "ADDRESS_LIMIT",
+      "namespace_id": "1",
+      "simple": { "limit": 5, "period": 10 }
+    },
+    {
+      "name": "CALLER_LIMIT",
+      "namespace_id": "2",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ]
+}

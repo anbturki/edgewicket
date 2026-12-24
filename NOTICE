@@ -1,0 +1,5 @@
+edgewicket
+Copyright 2026 The edgewicket authors
+
+The package does not contain other people's code. It depends on jose, under the
+MIT License (https://github.com/panva/jose), which npm installs beside it.

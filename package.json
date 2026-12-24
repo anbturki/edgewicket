@@ -1,0 +1,63 @@
+{
+  "name": "edgewicket",
+  "version": "0.1.0-alpha.1",
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "An API gateway you deploy as a Cloudflare Worker: one public address with keys, tokens and rate limits in front of the servers you run",
+  "keywords": [
+    "api-gateway",
+    "cloudflare-workers",
+    "rate-limit",
+    "api-keys",
+    "reverse-proxy"
+  ],
+  "bin": {
+    "edgewicket": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "examples",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && tsc -p tsconfig.cli.json",
+    "typecheck": "bun run build && tsc -p tsconfig.check.json && tsc -p tsconfig.test.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "bun run build && bun test --timeout 30000 test/gateway.test.ts",
+    "test:module": "sh scripts/test-module.sh",
+    "bundle": "sh scripts/bundle.sh",
+    "prepack": "bun run build",
+    "version:bump": "npm version --no-git-tag-version --preid alpha"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@cloudflare/workers-types": "5.20261210.1",
+    "@types/bun": "1.4.3",
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3",
+    "wrangler": "4.173.1"
+  },
+  "trustedDependencies": [],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anbturki/edgewicket.git"
+  },
+  "homepage": "https://github.com/anbturki/edgewicket#readme",
+  "bugs": {
+    "url": "https://github.com/anbturki/edgewicket/issues"
+  }
+}

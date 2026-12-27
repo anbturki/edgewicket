@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
+import { create as createProject } from "./create/command.js";
 import {
   hashOfKey,
   type KeyRecord,
@@ -7,19 +8,21 @@ import {
   UNPRINTABLE,
 } from "./key-format.js";
 import { KEYS_PATH } from "./names.js";
+import { UsageError } from "./usage-error.js";
 
-const USAGE = `Creates, lists and revokes the API keys of your gateway.
+const USAGE = `Makes the project of a gateway, and its API keys.
 
+  edgewicket create [folder]      makes a project; see edgewicket create --help
   edgewicket keys create <name>
   edgewicket keys list
   edgewicket keys revoke <id>
+
+The commands for keys read:
 
 EDGEWICKET_URL          where the gateway runs, such as https://api.example.com
 EDGEWICKET_ADMIN_TOKEN  the ADMIN_TOKEN secret of the Worker
 `;
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
-
-class UsageError extends Error {}
 
 const printable = (text: string) => text.replace(UNPRINTABLE, "?");
 const print = (text: string) => process.stdout.write(`${text}\n`);
@@ -89,6 +92,7 @@ async function revoke(id: string) {
 }
 
 async function run(args: string[]) {
+  if (args[0] === "create") return createProject(args.slice(1));
   const { positionals, values } = parseArgs({
     args,
     allowPositionals: true,

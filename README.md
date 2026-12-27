@@ -36,27 +36,26 @@ The project is provided as is. There is no promised support, response time or ro
 
 ## Quickstart
 
-You need [Node.js](https://nodejs.org) 22.12 or later. Nothing here needs a Cloudflare account.
+You need [Node.js](https://nodejs.org) 22.19 or later. Nothing here needs a Cloudflare account.
 
-1. In an empty folder, install it, copy the example, and make two local secrets.
+1. Create a gateway in front of an example server. For your own servers, run `npx edgewicket@next create` alone: it [asks for what it needs](docs/create.md).
 
    ```sh
-   npm init -y
-   npm install edgewicket@next wrangler
-   cp -R node_modules/edgewicket/examples/start/. .
-   printf 'node_modules\n.wrangler\n*.vars\n' > .gitignore
-   (umask 077; for name in ORIGIN_SECRET ADMIN_TOKEN; do echo "$name=$(openssl rand -hex 32)"; done > .dev.vars)
+   npx edgewicket@next create my-gateway \
+     --open /hello=http://127.0.0.1:3461 \
+     --key /orders=http://127.0.0.1:3461 --remove-prefix /orders
    ```
 
 2. Start the example server, and the gateway in front of it.
 
    ```sh
+   cd my-gateway
    . ./.dev.vars
-   ORIGIN_SECRET=$ORIGIN_SECRET node origin.mjs &
-   npx wrangler dev --port 3460
+   ORIGIN_SECRET=$ORIGIN_SECRET node node_modules/edgewicket/examples/start/origin.mjs &
+   npm run dev
    ```
 
-3. In a second terminal, in the same folder, call the open route, then the one that needs a key.
+3. In a second terminal, in `my-gateway`, call the open route, then the one that needs a key.
 
    ```sh
    curl http://127.0.0.1:3460/hello
@@ -76,26 +75,25 @@ You need [Node.js](https://nodejs.org) 22.12 or later. Nothing here needs a Clou
 
 ## Deploy
 
-1. Put your routes in `gateway.config.ts`, and a name of your own in `wrangler.jsonc`. For your own domain, which must be on Cloudflare, add it there too:
+1. Put the public addresses of your servers in `gateway.config.ts`. For your own domain, which must be on Cloudflare, add it to `wrangler.jsonc`:
 
    ```jsonc
    "workers_dev": false,
    "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
    ```
 
-2. Make the real secrets, sign in, and deploy.
+2. Sign in, and deploy. The secrets in `production.vars` go with it.
 
    ```sh
-   (umask 077; for name in ORIGIN_SECRET ADMIN_TOKEN; do echo "$name=$(openssl rand -hex 32)"; done > production.vars)
    npx wrangler login
-   npx wrangler deploy --secrets-file production.vars
+   npm run deploy
    ```
 
 3. Give `ORIGIN_SECRET` to your servers and make them [check it](docs/origins.md). Until they do, whoever knows their address can go around the gateway.
 
-4. Set `EDGEWICKET_URL` and `EDGEWICKET_ADMIN_TOKEN` to the deployed ones, and create keys. Then move `production.vars` to where you keep secrets, and delete the file.
+4. Set `EDGEWICKET_URL` and `EDGEWICKET_ADMIN_TOKEN` to the deployed ones, and create keys. Then move `production.vars` to where you keep secrets, and delete the file. Cloudflare keeps the secrets, so a later deploy is `npx wrangler deploy`.
 
-`npx wrangler deploy --dry-run` shows what would be deployed, without an account. A mistake in the config is reported when the Worker starts, so it stops the deploy.
+`npm run check` shows what would be deployed, without an account. A mistake in the config is reported when the Worker starts, so it stops the deploy.
 
 [examples/duraton-modules](examples/duraton-modules) is a config for rowdoor, pgbucket, pgchannel and agentporch behind one address.
 
@@ -113,7 +111,7 @@ You need [Node.js](https://nodejs.org) 22.12 or later. Nothing here needs a Clou
 - **If the key store or the issuer's keys cannot be reached,** the request is refused with 503, never let through.
 - **Browsers cannot send headers with a WebSocket.** For those, use an open route to a server that checks the caller itself.
 
-[Config](docs/config.md) describes every setting, [Origins](docs/origins.md) what your server gets and must check, and [Errors](docs/errors.md) every code.
+[Create](docs/create.md) describes the command that makes a gateway, [Config](docs/config.md) every setting, [Origins](docs/origins.md) what your server gets and must check, and [Errors](docs/errors.md) every code.
 
 ## Limits
 
@@ -159,7 +157,7 @@ edgewicket is for a few servers whose owner wants one address and one place to s
 
 ## Development
 
-You need [Bun](https://bun.sh) 1.4.2 or later and Node.js 22.12 or later, and Docker for one of the tests.
+You need [Bun](https://bun.sh) 1.4.2 or later and Node.js 22.19 or later, and Docker for one of the tests.
 
 ```sh
 bun install

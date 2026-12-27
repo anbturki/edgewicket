@@ -15,5 +15,5 @@
     "outDir": "dist"
   },
   "include": ["src"],
-  "exclude": ["src/cli.ts"]
+  "exclude": ["src/cli.ts", "src/create", "src/usage-error.ts"]
 }

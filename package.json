@@ -1,6 +1,6 @@
 {
   "name": "edgewicket",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "type": "module",
   "license": "Apache-2.0",
   "description": "An API gateway you deploy as a Cloudflare Worker: one public address with keys, tokens and rate limits in front of the servers you run",
@@ -27,14 +27,14 @@
     "NOTICE"
   ],
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.19"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json && tsc -p tsconfig.cli.json",
     "typecheck": "bun run build && tsc -p tsconfig.check.json && tsc -p tsconfig.test.json",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "bun run build && bun test --timeout 30000 test/gateway.test.ts",
+    "test": "bun run build && bun test --timeout 30000 test/gateway.test.ts test/create.test.ts",
     "test:module": "sh scripts/test-module.sh",
     "bundle": "sh scripts/bundle.sh",
     "prepack": "bun run build",
